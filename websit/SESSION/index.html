@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Authentication</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    :root {
+      --primary-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      --glass-bg: rgba(255, 255, 255, 0.1);
+      --glass-border: rgba(255, 255, 255, 0.2);
+      --text-primary: #ffffff;
+      --text-secondary: rgba(255, 255, 255, 0.8);
+      --dark-gradient: linear-gradient(135deg, #0c0c0c 0%, #1a1a1a 100%);
+      --purple-gradient: linear-gradient(135deg, #a855f7, #7c3aed);
+      --input-bg: rgba(255, 255, 255, 0.05);
+      --input-border: rgba(255, 255, 255, 0.1);
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--dark-gradient);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem;
+      color: var(--text-primary);
+    }
+
+    .auth-container {
+      background: var(--glass-bg);
+      backdrop-filter: blur(20px);
+      border: 1px solid var(--glass-border);
+      border-radius: 24px;
+      padding: 3rem 2rem;
+      max-width: 900px;
+      width: 100%;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+      position: relative;
+    }
+
+    .dark-mode-toggle {
+      position: absolute;
+      top: 1rem;
+      right: 1rem;
+      background: var(--input-bg);
+      border: 1px solid var(--input-border);
+      border-radius: 50%;
+      width: 48px;
+      height: 48px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.5rem;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      z-index: 10;
+    }
+
+    .dark-mode-toggle:hover {
+      transform: scale(1.1);
+      background: rgba(255, 255, 255, 0.1);
+    }
+
+    .auth-header {
+      text-align: center;
+      margin-bottom: 3rem;
+    }
+
+    .auth-title {
+      font-size: 3rem;
+      font-weight: 700;
+      background: var(--purple-gradient);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 1rem;
+    }
+
+    .auth-subtitle {
+      color: var(--text-secondary);
+      font-size: 1.1rem;
+      font-weight: 400;
+    }
+
+    .auth-forms {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 2rem;
+      margin-bottom: 2rem;
+    }
+
+    @media (max-width: 768px) {
+      .auth-forms {
+        grid-template-columns: 1fr;
+      }
+      .auth-title {
+        font-size: 2.5rem;
+      }
+    }
+
+    .form-card {
+      background: var(--input-bg);
+      border: 1px solid var(--input-border);
+      border-radius: 16px;
+      padding: 2rem;
+      transition: all 0.3s ease;
+    }
+
+    .form-card:hover {
+      background: rgba(255, 255, 255, 0.08);
+      border-color: rgba(255, 255, 255, 0.15);
+    }
+
+    .form-header {
+      text-align: center;
+      margin-bottom: 2rem;
+    }
+
+    .form-icon {
+      font-size: 2.5rem;
+      margin-bottom: 1rem;
+      display: block;
+    }
+
+    .form-title {
+      font-size: 1.5rem;
+      font-weight: 600;
+      color: var(--text-primary);
+      margin-bottom: 0.5rem;
+    }
+
+    .form-description {
+      color: var(--text-secondary);
+      font-size: 0.9rem;
+    }
+
+    .form-group {
+      margin-bottom: 1.5rem;
+    }
+
+    .form-input {
+      width: 100%;
+      padding: 1rem 1.25rem;
+      background: var(--input-bg);
+      border: 1px solid var(--input-border);
+      border-radius: 12px;
+      color: var(--text-primary);
+      font-size: 1rem;
+      transition: all 0.3s ease;
+      font-family: inherit;
+    }
+
+    .form-input:focus {
+      outline: none;
+      border-color: #a855f7;
+      background: rgba(255, 255, 255, 0.08);
+      transform: translateY(-2px);
+      box-shadow: 0 8px 25px rgba(168, 85, 247, 0.2);
+    }
+
+    .form-input::placeholder {
+      color: rgba(255, 255, 255, 0.5);
+    }
+
+    .form-button {
+      width: 100%;
+      padding: 1rem 2rem;
+      background: var(--primary-gradient);
+      border: none;
+      border-radius: 12px;
+      color: white;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .form-button:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 25px rgba(168, 85, 247, 0.3);
+    }
+
+    .form-button:disabled {
+      opacity: 0.7;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .form-button::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+      transition: left 0.5s;
+    }
+
+    .form-button:hover::before {
+      left: 100%;
+    }
+
+    .message-container {
+      text-align: center;
+      margin-top: 2rem;
+    }
+
+    .message {
+      display: inline-block;
+      padding: 1rem 2rem;
+      border-radius: 12px;
+      font-weight: 500;
+      transition: all 0.3s ease;
+      transform: scale(0);
+      opacity: 0;
+    }
+
+    .message.success {
+      background: rgba(34, 197, 94, 0.2);
+      border: 1px solid rgba(34, 197, 94, 0.3);
+      color: #86efac;
+    }
+
+    .message.error {
+      background: rgba(239, 68, 68, 0.2);
+      border: 1px solid rgba(239, 68, 68, 0.3);
+      color: #fca5a5;
+    }
+
+    .message.show {
+      transform: scale(1);
+      opacity: 1;
+    }
+
+    /* Light mode styles */
+    .light {
+      --dark-gradient: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+      --glass-bg: rgba(255, 255, 255, 0.8);
+      --glass-border: rgba(0, 0, 0, 0.1);
+      --text-primary: #1e293b;
+      --text-secondary: #64748b;
+      --input-bg: rgba(255, 255, 255, 0.7);
+      --input-border: rgba(0, 0, 0, 0.1);
+    }
+
+    .light body {
+      color: var(--text-primary);
+    }
+
+    .light .form-input::placeholder {
+      color: rgba(0, 0, 0, 0.5);
+    }
+
+    .light .message.success {
+      background: rgba(34, 197, 94, 0.1);
+      color: #16a34a;
+    }
+
+    .light .message.error {
+      background: rgba(239, 68, 68, 0.1);
+      color: #dc2626;
+    }
+
+    @keyframes fadeInUp {
+      from {
+        opacity: 0;
+        transform: translateY(30px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .auth-container {
+      animation: fadeInUp 0.6s ease-out;
+    }
+
+    .form-card:nth-child(1) {
+      animation: fadeInUp 0.6s ease-out 0.1s both;
+    }
+
+    .form-card:nth-child(2) {
+      animation: fadeInUp 0.6s ease-out 0.2s both;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="auth-container">
+    <button class="dark-mode-toggle" id="darkModeToggle">🌙</button>
+    
+    <div class="auth-header">
+      <h1 class="auth-title">Authentication</h1>
+      <p class="auth-subtitle">Sign in to your account or create a new one to get started</p>
+    </div>
+
+    <div class="auth-forms">
+      <!-- Sign Up Form -->
+      <div class="form-card">
+        <div class="form-header">
+          <span class="form-icon">🚀</span>
+          <h2 class="form-title">Create Account</h2>
+          <p class="form-description">Join our community</p>
+        </div>
+
+        <form id="signupForm">
+          <div class="form-group">
+            <input type="text" name="name" placeholder="Full Name" class="form-input" required />
+          </div>
+          <div class="form-group">
+            <input type="email" name="email" placeholder="Email Address" class="form-input" required />
+          </div>
+          <div class="form-group">
+            <input type="password" name="password" placeholder="Create Password" class="form-input" required />
+          </div>
+          <button type="submit" class="form-button">
+            <span>Create Account</span>
+          </button>
+        </form>
+      </div>
+
+      <!-- Login Form -->
+      <div class="form-card">
+        <div class="form-header">
+          <span class="form-icon">🔐</span>
+          <h2 class="form-title">Welcome Back</h2>
+          <p class="form-description">Sign in to your account</p>
+        </div>
+
+        <form id="loginForm">
+          <div class="form-group">
+            <input type="email" name="email" placeholder="Email Address" class="form-input" required />
+          </div>
+          <div class="form-group">
+            <input type="password" name="password" placeholder="Password" class="form-input" required />
+          </div>
+          <button type="submit" class="form-button">
+            <span>Sign In</span>
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <div class="message-container">
+      <div id="message" class="message"></div>
+    </div>
+  </div>
+
+  <script>
+    // Dark mode functionality
+    const toggleBtn = document.getElementById('darkModeToggle');
+    const html = document.documentElement;
+    let isDarkMode = true;
+
+    toggleBtn.addEventListener('click', () => {
+      isDarkMode = !isDarkMode;
+      html.classList.toggle('light', !isDarkMode);
+      toggleBtn.textContent = isDarkMode ? '🌙' : '☀️';
+      
+      // Animate button
+      toggleBtn.style.transform = 'scale(0.8)';
+      setTimeout(() => {
+        toggleBtn.style.transform = 'scale(1)';
+      }, 150);
+    });
+
+    // Message display functionality
+    const messageDiv = document.getElementById('message');
+
+    function showMessage(text, isSuccess) {
+      messageDiv.textContent = text;
+      messageDiv.className = `message ${isSuccess ? 'success' : 'error'} show`;
+
+      setTimeout(() => {
+        messageDiv.classList.remove('show');
+      }, 5000);
+    }
+
+    // Form submission functionality
+    function submitForm(form, isSignup) {
+      const formData = new FormData(form);
+      if (!isSignup) formData.delete('name');
+
+      const button = form.querySelector('button[type="submit"]');
+      const buttonSpan = button.querySelector('span');
+      const originalText = buttonSpan.textContent;
+
+      // Hide any existing message
+      messageDiv.classList.remove('show');
+
+      buttonSpan.textContent = 'Processing...';
+      button.disabled = true;
+
+      fetch('auth.py', {
+        method: 'POST',
+        body: new URLSearchParams(formData),
+        headers: {
+          'Content-Type': 'application/x-www-form-urlencoded'
+        }
+      })
+        .then(async (response) => {
+          const html = await response.text();
+
+          const contentType = response.headers.get("Content-Type") || "";
+          const isHtmlErrorPage = !response.ok && contentType.includes("text/html");
+
+          if (isHtmlErrorPage) {
+            document.open();
+            document.write(html);
+            document.close();
+            return;
+          }
+
+          if (response.status === 409 && isSignup) {
+            showMessage("User already exists. Please log in.", false);
+          } else if (response.status === 401 && !isSignup) {
+            showMessage("Invalid credentials. Please sign up first.", false);
+          } else if (response.status === 400) {
+            showMessage("Missing email or password.", false);
+          } else if (response.status === 200) {
+            showMessage(html, true);
+            form.reset();
+            
+            if (isSignup) {
+              console.log("Signup successful. You can now log in.");
+            }
+          } else {
+            console.log('Unexpected status:', response.status);
+            console.log('Response text:', html);
+            showMessage(`Unexpected response: ${response.status} - ${html}`, false);
+          }
+        })
+        .catch((err) => {
+          console.error('Network error:', err);
+          showMessage("Network error: Unable to connect to server", false);
+        })
+        .finally(() => {
+          buttonSpan.textContent = originalText;
+          button.disabled = false;
+        });
+    }
+
+    // Event listeners for forms
+    document.getElementById('signupForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      submitForm(e.target, true);
+    });
+
+    document.getElementById('loginForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      submitForm(e.target, false);
+    });
+
+    // Input focus effects
+    document.querySelectorAll('.form-input').forEach((input) => {
+      input.addEventListener('focus', () => {
+        input.parentElement.style.transform = 'scale(1.02)';
+      });
+      input.addEventListener('blur', () => {
+        input.parentElement.style.transform = 'scale(1)';
+      });
+    });
+  </script>
+</body>
+
+</html>

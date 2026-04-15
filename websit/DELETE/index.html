@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>File Deletion Test</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+            background-color: #f4f4f4;
+        }
+        .container {
+            text-align: center;
+            background-color: #fff;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            max-width: 600px;
+            width: 100%;
+        }
+        h1 {
+            font-size: 24px;
+            margin-bottom: 20px;
+        }
+        ul {
+            list-style: none;
+            padding: 0;
+            text-align: left;
+        }
+        li {
+            padding: 10px;
+            border-bottom: 1px solid #eee;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        li:hover {
+            background-color: #f9f9f9;
+        }
+        button {
+            background-color: #dc3545;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            padding: 5px 10px;
+            cursor: pointer;
+        }
+        button:hover {
+            background-color: #c82333;
+        }
+        #response {
+            margin-top: 20px;
+            padding: 15px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            background-color: #e9ecef;
+            white-space: pre-wrap;
+            text-align: left;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Files in /DELETE/POST/</h1>
+        <ul id="fileList"></ul>
+        <div id="response">Response will appear here.</div>
+    </div>
+
+    <script>
+        async function fetchFiles() {
+            const fileList = document.getElementById('fileList');
+            const responseDiv = document.getElementById('response');
+
+            try {
+                const response = await fetch('/CGI/list.py', {
+                    method: 'GET'
+                });
+                if (!response.ok) {
+                    throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+                }
+                const files = await response.json();
+                fileList.innerHTML = '';
+                if (files.length === 0) {
+                    fileList.innerHTML = '<li>No files found in /DELETE/POST/</li>';
+                    return;
+                }
+                files.forEach(file => {
+                    const li = document.createElement('li');
+                    li.textContent = file;
+                    const deleteButton = document.createElement('button');
+                    deleteButton.textContent = 'Delete';
+                    deleteButton.onclick = () => deleteFile(file);
+                    li.appendChild(deleteButton);
+                    fileList.appendChild(li);
+                });
+                responseDiv.textContent = 'Files loaded successfully.';
+                responseDiv.style.backgroundColor = '#d4edda';
+            } catch (error) {
+                responseDiv.textContent = `Error loading files: ${error.message}`;
+                responseDiv.style.backgroundColor = '#f8d7da';
+            }
+        }
+
+        async function deleteFile(filename) {
+            const responseDiv = document.getElementById('response');
+            try {
+                const response = await fetch(`/DELETE/POST/${filename}`, {
+                    method: 'DELETE'
+                });
+                const result = await response.text();
+                responseDiv.textContent = `Status: ${response.status} ${response.statusText}\n\nResponse Body:\n${result}`;
+                responseDiv.style.backgroundColor = response.ok ? '#d4edda' : '#f8d7da';
+                if (response.ok) {
+                    fetchFiles(); // Refresh file list after successful deletion
+                }
+            } catch (error) {
+                responseDiv.textContent = `Error deleting ${filename}: ${error.message}`;
+                responseDiv.style.backgroundColor = '#f8d7da';
+            }
+        }
+
+        // Load files on page load
+        window.onload = fetchFiles;
+    </script>
+</body>
+</html>

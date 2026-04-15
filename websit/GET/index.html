@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Simple GET Tester</title>
+<style>
+    body {
+        font-family: Arial, sans-serif;
+        background: #f0f2f5;
+        margin: 0;
+        padding: 20px;
+    }
+    .container {
+        max-width: 700px;
+        margin: auto;
+        background: #fff;
+        padding: 25px;
+        border-radius: 10px;
+        box-shadow: 0 6px 20px rgba(0,0,0,0.1);
+    }
+    h1 {
+        text-align: center;
+        margin-bottom: 20px;
+    }
+    label {
+        font-weight: 600;
+    }
+    input[type="url"] {
+        width: 100%;
+        padding: 10px;
+        margin-top: 6px;
+        margin-bottom: 20px;
+        border: 2px solid #ccc;
+        border-radius: 6px;
+        font-size: 16px;
+    }
+    button {
+        display: block;
+        width: 100%;
+        padding: 12px;
+        background: #4a67d8;
+        color: #fff;
+        border: none;
+        border-radius: 6px;
+        font-size: 16px;
+        cursor: pointer;
+    }
+    button:hover {
+        background: #3b55b5;
+    }
+    .response {
+        margin-top: 25px;
+        background: #1e1e1e;
+        color: #eaeaea;
+        padding: 15px;
+        border-radius: 6px;
+        white-space: pre-wrap;
+        word-wrap: break-word;
+        max-height: 400px;
+        overflow-y: auto;
+        font-family: monospace;
+    }
+</style>
+</head>
+<body>
+<div class="container">
+    <h1>GET Request Tester</h1>
+    <form id="getForm">
+        <label for="url">Request URL:</label>
+        <input type="url" id="url" value="http://localhost:8081/" required />
+        <button type="submit">Send GET Request</button>
+    </form>
+    <div id="output" class="response">Response will appear here...</div>
+</div>
+
+<script>
+const form = document.getElementById('getForm');
+const output = document.getElementById('output');
+
+form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const url = document.getElementById('url').value;
+    output.textContent = 'Sending GET request...';
+
+    try {
+        const start = performance.now();
+        const res = await fetch(url, { method: 'GET' });
+        const time = Math.round(performance.now() - start);
+
+        const text = await res.text();
+        const headers = Array.from(res.headers.entries())
+            .map(([k,v]) => `${k}: ${v}`)
+            .join('\n');
+
+        output.textContent =
+`Status: ${res.status} ${res.statusText}
+Duration: ${time} ms
+
+Headers:
+${headers}
+
+Body:
+${text}`;
+    } catch (err) {
+        output.textContent = 'Request failed: ' + err.message;
+    }
+});
+</script>
+</body>
+</html>
